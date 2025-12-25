@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <style>
+*{
+    margin: 0;
+    padding: 0;
+    font-family: sans-serif;
+    box-sizing: border-box;
+}
+body{
+    background: #001e4d;
+}
+.app{
+    background: linear-gradient(130deg, #ddecff ,#4992b4);
+    width: 90%;
+    max-width: 600px;
+    margin: 100px auto 0;
+    border-radius: 20px;
+    padding: 30px;
+}
+.app h1{
+    font-weight: 25px;
+    color: #001e4d;
+    font-weight: 600;
+    border-bottom: 3px solid #333;
+    padding-bottom: 30px;
+}
+.quiz{
+    padding: 20px 0;
+
+}
+.quiz h3{
+    font-size: 18px;
+     color: #001e4d;
+     font-weight: 600;
+}
+.btn{
+    background-color: #fff;
+    color: #222;
+    font-weight: 500;
+    width: 100%;
+    border: 1px solid #222;
+    padding: 10px;
+    margin: 10px 0;
+    text-align: left;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.btn:hover{
+    background-color: rgba(255, 255, 255,0.2);
+}
+#next-btn{
+    background-color: #001e4d;
+    color: #fff;
+    font-weight: 500;
+    width: 150px;
+    border: 0;
+    padding: 10px;
+    margin: 20px auto 0;
+    border-radius: 10px;
+    cursor: pointer;
+    display: none;
+    transition: all 0.3s ease;
+}
+#next-btn:hover:not([disabled]){
+    background-color: #2e6ed6;
+    transform: scale(1.08);
+}
+.btn:disabled{
+    cursor: no-drop;
+}
+.correct{
+background-color: green;
+}
+.incorrect{
+    background-color: red;
+}
+.loading{
+    background-color: rgba(255, 255, 255,0.1);
+    height: 50px;
+    width: 50px;
+    margin: 3px 0px 0px 40%;
+    border-radius: 50px;
+    border-top: 6px solid #070707;
+    animation: loading 1s ease-out none infinite normal;
+}
+@keyframes loading{
+from{
+    transform: rotate(0deg);
+}
+to{
+    transform: rotate(360deg);
+}
+}
+    </style>
+</head>
+<body>
+   <div class="app">
+      <h1>Quiz</h1><div class="loading"></div>
+        <div class="quiz">
+           <h3 id="question">Question goes here</h3>
+           <div id="answer-buttons">
+            <button class="btn">Answer 1</button>
+             <button class="btn">Answer 2</button>
+              <button class="btn">Answer 3</button>
+               <button class="btn">Answer 4</button>
+           </div>
+           <button id="next-btn">Next</button>
+        </div>
+   </div> 
+
+
+
+
+
+    <script>
+const questions=[
+    {
+    question: "what is Mustafa's full name?",
+    answers:[
+        {text:"Mustafa Hassan khamis",correct:false},
+        {text:"Mustafa Khamis abdallah ",correct:true},
+        {text:"Mustafa adam abdallah",correct:false},
+        {text:"Mustafa abdallh Adam",correct:false}
+    ]
+    },
+    {
+ question: "How olde dose mustafa is?",
+    answers:[
+        {text:"25 years old",correct:false},
+        {text:"20 years old",correct:false},
+        {text:"19 years old",correct:true},
+        {text:"18 years old",correct:false}
+    ]
+    },
+    {
+ question: "Which is the smalles cotinent in the world?",
+    answers:[
+        {text:"Asia",correct:false},
+        {text:"Australia",correct:true},
+        {text:"Africa",correct:false},
+        {text:"Arctic",correct:false}
+    ]
+    },
+    {
+ question: "what is the Capital of Sudan?",
+    answers:[
+        {text:"Kigali",correct:false},
+        {text:"Khartoum",correct:true},
+        {text:"Port sudan ",correct:false},
+        {text:"Alduha",correct:false}
+    ]
+    },
+    {
+ question: "Which of the following is not a progarmming language?",
+    answers:[
+        {text:"Java",correct:false},
+        {text:"Dart",correct:false},
+        {text:"JDscript",correct:false},
+        {text:"MySQL",correct:true}
+    ]
+    }
+];
+
+const questionElement=document.getElementById("question");
+const answerbtn=document.getElementById("answer-buttons");
+const nextbtn=document.getElementById("next-btn");
+
+let currentQuestionIndex=0;
+let score=0;
+
+function startQuiz(){
+    currentQuestionIndex=0;
+    score=0;
+    nextbtn.innerHTML="Next";
+    showQuestion();
+}
+function showQuestion(){
+    resetState();
+     let currentQuestion=questions[currentQuestionIndex];
+     let questioNo=currentQuestionIndex +1;
+     questionElement.innerHTML=questioNo +"." +currentQuestion.question;
+
+     currentQuestion.answers.forEach(answer =>{
+       const button=document.createElement("button");
+       button.innerHTML=answer.text;
+       button.classList.add("btn");
+       answerbtn.appendChild(button);
+    if(answer.correct){
+        button.dataset.correct=answer.correct;
+    }
+       button.addEventListener("click",selecetAnswer);
+     });
+}
+
+function resetState(){ 
+    nextbtn.style.display="none";
+    while(answerbtn.firstChild){
+        answerbtn.removeChild(answerbtn.firstChild);
+    }
+}
+
+function selecetAnswer(e){
+    const selectedBtn=e.target;
+    const isCorrect= selectedBtn.dataset.correct==="true";
+    if(isCorrect){
+        selectedBtn.classList.add("correct");
+        score++;
+    }else{
+        selectedBtn.classList.add("incorrect");
+    }
+    Array.from(answerbtn.children).forEach(button=> {
+if(button.dataset.correct==="true"){
+    button.classList.add("correct");
+}
+button.disabled=true;
+    });
+    nextbtn.style.display="block";
+}
+function showScore(){
+    resetState();
+    questionElement.innerHTML=`you scored ${score} out of ${questions.length}`;
+    nextbtn.innerHTML="Atemmpt Again";
+    nextbtn.style.display="block";
+}
+function handleNextButton(){
+    currentQuestionIndex++;
+    if(currentQuestionIndex<questions.length){
+showQuestion();
+    }else{
+        showScore();
+    }
+}
+nextbtn.addEventListener("click", ()=>{
+    if(currentQuestionIndex<questions.length){
+handleNextButton();
+    }else{
+        startQuiz();
+    }
+});
+startQuiz();
+    </script>
+</body>
+</html>
